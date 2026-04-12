@@ -1,0 +1,36 @@
+<launch>
+<!-- Launch file for ouster OS0-128 LiDAR -->
+    <param name="/use_sim_time"             value="false" />
+
+    <arg name="rviz"                        default="false" />
+    <arg name="bagfile"                     default="/root/dataset/T7/dataset/bdr/building/bdr_a_1.bag"/>
+
+    <rosparam command="load" file="$(find fast_lio)/config/ouster128.yaml" />
+
+    <param name="feature_extract_enable" type="bool" value="0"/>
+    <param name="point_filter_num" type="int" value="4"/>
+    
+    <param name="max_iteration" type="int" value="3" />
+    <param name="scan_publish_enable" type="bool" value="1" />
+	<param name="dense_publish_enable" type="bool" value="1" />
+    <param name="filter_size_surf" type="double" value="0.5" />
+    <param name="filter_size_map" type="double" value="0.5" />
+    <param name="cube_side_length" type="double" value="1000" />
+    <param name="runtime_pos_log_enable" type="bool" value="0" />
+    <param name="pcd_save_enable" type="bool" value="0" />
+
+
+    <node pkg="fast_lio" type="fastlio_mapping" name="laserMapping" output="screen" /> 
+
+
+    <include file="$(find aloam_velodyne)/launch/fastlio_ouster128.launch">
+    </include>
+
+    <group if="$(arg rviz)">
+    <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find fast_lio)/rviz_cfg/loam_livox.rviz" />
+    </group>
+
+    <node pkg="rosbag" type="play" name="player" args="-d 5 $(arg bagfile)" output="screen"/>
+
+
+</launch>
